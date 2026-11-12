@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1427" viewBox="0 0 480 1427" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How dbgasm 0.1.0 works</title>
+<desc id="figure-description">dbgasm 0.1.0, assembly: 11 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1426" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">dbgasm 0.1.0</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">assembly · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="355" width="464" height="737" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,335 V383" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,472 V496" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,564 V588" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,656 V680" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,769 V793" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,882 V906" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,974 V998" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1084 V1116" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1205 V1229" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1315 V1339" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<rect x="34" y="361" width="195.734" height="16" fill="#edf2f3"/>
+<path d="M27,366 A6,6 0 1,0 28,371 M27,366 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="372.96" font-size="11" fill="#56657a">Up to 6 rounds; stop if no removals</text>
+<g data-stage="choose_k">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Pool reads and choose k</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Set k=31; use 35 above 200,000,000 total file bytes or 41 above</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">400,000,000 bytes.</text>
+</g>
+<g data-stage="count">
+<rect x="16" y="228" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Count and filter k-mers</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Count canonical k-mers through a Bloom gate; add 1 to stored counts</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">and retain entries with counts ≥2.</text>
+<text x="28" y="319.96" font-size="11" fill="#56657a">Drops: k-mers without retained counts</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="383" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="395" width="8" height="8" transform="rotate(45 32 399)" fill="#D55E00"/>
+<text x="40" y="402.96" font-size="11" fill="#56657a" font-weight="600">Graph model</text>
+<text x="28" y="425.04" font-size="14" fill="#202c3a" font-weight="600">Build the de Bruijn graph</text>
+<text x="28" y="445.32" font-size="12" fill="#56657a">Link active canonical k-mers by exact k−1-base overlaps; test four</text>
+<text x="28" y="460.32" font-size="12" fill="#56657a">extensions in each direction.</text>
+</g>
+<g data-stage="compact">
+<rect x="16" y="496" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="517.04" font-size="14" fill="#202c3a" font-weight="600">Form unitigs and coverage</text>
+<text x="28" y="537.32" font-size="12" fill="#56657a">Build nonbranching paths (unitigs), including cycles; set coverage C to</text>
+<text x="28" y="552.32" font-size="12" fill="#56657a">their mean k-mer count.</text>
+</g>
+<g data-stage="local_coverage">
+<rect x="16" y="588" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="609.04" font-size="14" fill="#202c3a" font-weight="600">Compare local coverage</text>
+<text x="28" y="629.32" font-size="12" fill="#56657a">Find max coverage S among sibling unitigs at both ends;</text>
+<text x="28" y="644.32" font-size="12" fill="#56657a">r=0.05,0.1,0.1,0.15,0.2,0.2 by round.</text>
+</g>
+<g data-stage="tips">
+<rect x="16" y="680" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="699.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="722.04" font-size="14" fill="#202c3a" font-weight="600">Flag short tips</text>
+<text x="28" y="742.32" font-size="12" fill="#56657a">Flag paths with exactly one dead end and &lt;2k+10 k-mers when</text>
+<text x="28" y="757.32" font-size="12" fill="#56657a">S≥1.5C or C&lt;3rS.</text>
+</g>
+<g data-stage="relative">
+<rect x="16" y="793" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="812.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="835.04" font-size="14" fill="#202c3a" font-weight="600">Flag weak short unitigs</text>
+<text x="28" y="855.32" font-size="12" fill="#56657a">Flag any unitig with &lt;3k k-mers and coverage C&lt;rS, using the current</text>
+<text x="28" y="870.32" font-size="12" fill="#56657a">round ratio r.</text>
+</g>
+<g data-stage="isolated">
+<rect x="16" y="906" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="927.04" font-size="14" fill="#202c3a" font-weight="600">Flag weak isolated unitigs</text>
+<text x="28" y="947.32" font-size="12" fill="#56657a">Flag unitigs with neither predecessors nor successors when their</text>
+<text x="28" y="962.32" font-size="12" fill="#56657a">mean k-mer count is &lt;2.5.</text>
+</g>
+<g data-stage="prune">
+<rect x="16" y="998" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1019.04" font-size="14" fill="#202c3a" font-weight="600">Delete flagged unitigs</text>
+<text x="28" y="1039.32" font-size="12" fill="#56657a">Deactivate all flagged k-mers and compact the active list; stop early if</text>
+<text x="28" y="1054.32" font-size="12" fill="#56657a">no unitigs are removed.</text>
+<text x="28" y="1068.96" font-size="11" fill="#56657a">Drops: flagged unitigs and their k-mers</text>
+</g>
+<g data-stage="extract">
+<rect x="16" y="1116" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1135.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution</text>
+<text x="28" y="1158.04" font-size="14" fill="#202c3a" font-weight="600">Extract final unitigs</text>
+<text x="28" y="1178.32" font-size="12" fill="#56657a">Rebuild adjacency; extract nonbranching paths and isolated cycles</text>
+<text x="28" y="1193.32" font-size="12" fill="#56657a">from the cleaned graph.</text>
+</g>
+<g data-stage="trim_write">
+<rect x="16" y="1229" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1250.04" font-size="14" fill="#202c3a" font-weight="600">Trim ends and write contigs</text>
+<text x="28" y="1270.32" font-size="12" fill="#56657a">Spell unitigs; trim (k−1)/2 bases at connected ends; keep ≥200 bp</text>
+<text x="28" y="1285.32" font-size="12" fill="#56657a">before and after trimming for FASTA.</text>
+<text x="28" y="1299.96" font-size="11" fill="#56657a">Drops: end overlaps; contigs &lt;200 bp</text>
+</g>
+<g data-input="manifest">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV; read-file paths</text>
+</g>
+<g>
+<rect x="16" y="1339" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1359.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="1376.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<rect x="16" y="1405" width="8" height="8" transform="rotate(45 20 1409)" fill="#D55E00"/>
+<text x="30" y="1412.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>
