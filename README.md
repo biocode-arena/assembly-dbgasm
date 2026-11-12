@@ -22,19 +22,12 @@ Rank 2 of 23 in the assembly Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How dbgasm 0.1.0 works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-dbgasm reads gzipped FASTQ files through pigz or gzip and processes them in batches of about 100 Mbp.
-It counts canonical 2-bit k-mers in 1024 hash shards, where each shard belongs to one thread per batch so no locks are needed.
-A per-shard Bloom filter takes first sightings, so most singleton k-mers stay out of the hash table, although Bloom false positives can admit some.
-K-mers seen at least twice are kept as solid k-mers; the threshold is two for every input size and can be overridden.
-The graph is implicit: successors and predecessors of each solid k-mer come from table lookups, and unitigs are walked in parallel from every left end of a non-branching path.
-Up to six cleaning rounds then remove tips, short bubble arms and weak isolated unitigs.
-Connected tips and short branches are compared with sibling unitigs at the same branch node, and isolated unitigs are removed when their coverage is below 2.5.
-The sibling ratio rises from 0.05 to 0.2 over the rounds.
-After each round the graph is recompacted.
-Finally half of the k-1 overlap is trimmed at every contig end that joins another unitig, and contigs of at least 200 bp are written.
-The wrapper script picks k from the input size: 31 below 200 MB, 35 below 400 MB, and 41 above.
-There is no repeat resolution and no use of mate pairs.
-The code runs on CPU only.
+- Selects k by input size: 31 below 200 MB, 35 below 400 MB, and 41 above
+- Counts canonical 2-bit k-mers in 1024 hash shards with a per-shard Bloom filter
+- Keeps k-mers seen at least twice as solid k-mers unless the threshold is overridden
+- Removes tips and short bubble arms plus isolated unitigs with coverage below 2.5 in up to six rounds
+- Uses CPU only, without repeat resolution or mate-pair use
+- Writes contigs of at least 200 bp after trimming half of the k-1 overlap at ends that join another unitig
 
 ## Design compared with established tools
 
